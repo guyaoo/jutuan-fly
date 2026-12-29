@@ -4,6 +4,8 @@
 
 纯 HTML + CSS + Canvas 2D + Web Audio 实现，**零依赖、无外部图片/音频素材**，双击即可玩。
 
+**在线试玩**：<https://guyaoo.github.io/jutuan-fly/> · **GitHub 仓库**：<https://github.com/guyaoo/jutuan-fly>
+
 ![橘团飞飞游戏预览](preview.png)
 
 更多画面：[主菜单](screenshots/menu.png) · [慢吞吞炸弹状态](screenshots/slow-bomb.png) · [完赛结算](screenshots/result.png)
