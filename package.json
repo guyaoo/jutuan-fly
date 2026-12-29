@@ -1,0 +1,10 @@
+{
+  "name": "jutuan-fly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "橘团飞飞：云朵镇金币大冒险 —— 一个按住俯冲、松开滑翔的卡通坡道跑酷小游戏",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/world.test.js"
+  }
+}

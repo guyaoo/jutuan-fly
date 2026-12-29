@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1f5a63">
+  <meta name="description" content="橘团飞飞：云朵镇金币大冒险。按住俯冲、松开滑翔的卡通坡道跑酷小游戏，收集金币，躲开慢吞吞炸弹。">
+  <title>橘团飞飞 · 云朵镇金币大冒险</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <div class="game-stage" id="gameStage" data-state="menu" data-sound="on">
+      <canvas id="gameCanvas" width="1280" height="720" tabindex="0" aria-label="橘团飞飞游戏画面：按住空格或画面俯冲，松开滑翔"></canvas>
+
+      <!-- 游戏中 HUD -->
+      <header class="hud" id="hud" aria-label="游戏数据" hidden>
+        <div class="hud-left">
+          <div class="score-card">
+            <span class="hud-label">得分</span>
+            <strong class="hud-score" id="scoreValue">0</strong>
+            <span class="hud-dist"><span id="distanceValue">0</span> m</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="timer-card" id="timerCard">
+            <span class="timer-label">剩余时间</span>
+            <div class="timer-main"><strong id="timeValue">60.0</strong><span>s</span></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="coin-card" aria-label="金币数量">
+            <svg class="coin-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" fill="#ffc83d" stroke="#a85c12" stroke-width="2.6"/>
+              <circle cx="16" cy="16" r="10.2" fill="#ffe475" stroke="#f1a621" stroke-width="1.8"/>
+              <ellipse cx="16" cy="18.6" rx="4.5" ry="3.7" fill="#d6861c"/>
+              <circle cx="10.7" cy="12.7" r="2" fill="#d6861c"/>
+              <circle cx="14.7" cy="10.6" r="2" fill="#d6861c"/>
+              <circle cx="19" cy="10.9" r="2" fill="#d6861c"/>
+              <circle cx="22.4" cy="13.7" r="1.9" fill="#d6861c"/>
+              <path d="M8.5 13.2c.8-3 2.8-5 5.4-6" fill="none" stroke="#fff6c9" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="coin-count" id="coinValue">0</span>
+          </div>
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="关闭声音" title="声音开关 (M)">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 9.2h3.7L12 5.2v13.6l-4.8-4H3.5z" fill="currentColor"/>
+              <path d="M15.3 8.4a5 5 0 0 1 0 7.2M18 5.7a8.8 8.8 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 9.2h3.7L12 5.2v13.6l-4.8-4H3.5z" fill="currentColor"/>
+              <path d="m15.6 9.2 4.8 5.6m0-5.6-4.8 5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停游戏" title="暂停 (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="4.5" width="4.2" height="15" rx="1.8" fill="currentColor"/>
+              <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.8" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="slow-meter" id="slowMeter" hidden>
+          <span class="slow-snail" aria-hidden="true">
+            <svg viewBox="0 0 36 36">
+              <path d="M5 25c2.8 2.5 10 3.2 20.5 2.6 3.2-.2 5.6-1.5 6.1-3.8.5-2.3-1.6-3.9-4.3-3.4-1.4.2-2.2 1.1-2.5 2.4" fill="none" stroke="#ffe8ff" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="17.5" cy="15.5" r="9.4" fill="#ffd0ef" stroke="#ffe8ff" stroke-width="2.2"/>
+              <path d="M17.5 15.8c2.6 0 4.2-1.6 4.2-3.5 0-2.4-2.2-4-4.7-4-3 0-5.2 2-5.2 4.8 0 3.2 2.7 5.5 6.2 5.5" fill="none" stroke="#8b4ec7" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M7.8 24.2 5.8 15m0 0-2.6-2.5M5.8 15l3.4-1.5" fill="none" stroke="#ffe8ff" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="3.4" cy="12.2" r="1.3" fill="#ffe8ff"/>
+              <circle cx="8.6" cy="12.7" r="1.3" fill="#ffe8ff"/>
+            </svg>
+          </span>
+          <div class="slow-info">
+            <div class="slow-top"><span>慢吞吞状态</span><strong id="slowTime">0.0s</strong></div>
+            <div class="slow-track"><i id="slowFill"></i></div>
+          </div>
+        </div>
+
+        <div class="coach" id="coachTip">
+          <span class="coach-cloud" aria-hidden="true">☁</span>
+          <span id="coachText">按住俯冲 · 松开滑翔</span>
+        </div>
+
+        <div class="touch-controls">
+          <button class="touch-hold" id="touchHoldBtn" type="button" aria-label="按住俯冲，松开滑翔">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M13.2 16.8V7.2a2.2 2.2 0 0 1 4.4 0v7.2l5.1 1.2c2 .5 3.3 1.9 3.7 4l1.2 7.1a3.8 3.8 0 0 1-3.7 4.4h-7.2c-1.6 0-3.1-.7-4.1-2l-5.2-6.5a2 2 0 0 1 2.8-2.9l3 2.1z" fill="#fff"/>
+            </svg>
+            <span>按住俯冲</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 主菜单 -->
+      <section class="screen screen--menu" id="menuScreen" aria-labelledby="gameTitle">
+        <div class="menu-panel">
+          <div class="menu-topline"><span class="pill-dot"></span>云朵镇 · 60 秒冲刺赛</div>
+          <h1 class="logo" id="gameTitle">
+            <span class="logo-cn"><span class="logo-orange">橘团</span><span class="logo-coral">飞飞</span></span>
+            <span class="logo-en">JUTUAN FLY!</span>
+          </h1>
+          <p class="tagline">踩上云朵滑板，<br>把金币和晚风一起装进口袋！</p>
+          <p class="menu-desc">下坡时<strong>按住</strong>俯冲加速，上坡时<strong>松开</strong>腾空滑翔。躲开紫色慢吞吞炸弹，60 秒内冲得越远，得分越高。</p>
+          <div class="menu-actions">
+            <button class="btn btn-primary btn-start" id="startBtn" type="button">
+              <span class="btn-play" aria-hidden="true">▶</span>
+              <span>开始奔跑</span>
+              <span class="btn-spark" aria-hidden="true">✦</span>
+            </button>
+          </div>
+          <div class="how-card" aria-label="玩法提示">
+            <div class="how-row"><span class="how-key how-key--hold">按住</span><span>下坡俯冲，越冲越快</span></div>
+            <div class="how-row"><span class="how-key how-key--release">松开</span><span>上坡起飞，滑翔收金币</span></div>
+            <div class="how-row">
+              <span class="how-key how-key--bomb" aria-hidden="true">
+                <svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="10.5" fill="#8b63e6" stroke="#3d266a" stroke-width="2.4"/><circle cx="16" cy="18" r="6.2" fill="#fff2d6"/><path d="M16 14v4.3l2.8 1.8" fill="none" stroke="#5a39a0" stroke-width="2" stroke-linecap="round"/><path d="M19.5 8.6c.4-2.8 2.3-3.7 4.7-2.4" fill="none" stroke="#4b2d24" stroke-width="2.1" stroke-linecap="round"/><path d="m24.8 4.3 1 1.7 1.9.3-1.4 1.4.3 2-1.8-1-1.9 1 .4-2-1.5-1.4 2-.3z" fill="#ffd04d"/></svg>
+              </span>
+              <span>躲开慢吞吞炸弹，不然会变慢</span>
+            </div>
+          </div>
+          <div class="menu-foot">
+            <div class="best-chip"><span class="best-crown" aria-hidden="true">♛</span><span>历史最佳</span><strong id="menuBest">0</strong></div>
+            <button class="sound-chip" id="menuSoundBtn" type="button" aria-label="声音开关">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.7L12 5.2v13.6l-4.8-4H3.5z" fill="currentColor"/><path d="M15.3 8.4a5 5 0 0 1 0 7.2M18 5.7a8.8 8.8 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.7L12 5.2v13.6l-4.8-4H3.5z" fill="currentColor"/><path d="m15.6 9.2 4.8 5.6m0-5.6-4.8 5.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+              <span id="menuSoundLabel">音效 开</span>
+            </button>
+          </div>
+        </div>
+        <div class="menu-sticker menu-sticker--one" aria-hidden="true">金币 +10</div>
+        <div class="menu-sticker menu-sticker--two" aria-hidden="true">GO!</div>
+      </section>
+
+      <!-- 暂停 -->
+      <section class="screen screen--modal" id="pauseScreen" hidden aria-labelledby="pauseTitle">
+        <div class="modal-card modal-card--pause">
+          <div class="modal-kicker">PAUSE</div>
+          <div class="modal-sticker" aria-hidden="true">☁</div>
+          <h2 id="pauseTitle">先喘口气～</h2>
+          <p>计时已暂停，准备好后继续冲刺吧！</p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="resumeBtn" type="button">继续奔跑</button>
+            <div class="modal-row">
+              <button class="btn btn-ghost" id="restartFromPauseBtn" type="button">重新开始</button>
+              <button class="btn btn-ghost" id="homeFromPauseBtn" type="button">回到首页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 完赛结算 -->
+      <section class="screen screen--over" id="overScreen" hidden aria-labelledby="overTitle">
+        <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+        <div class="modal-card modal-card--result">
+          <div class="modal-kicker">FINISH!</div>
+          <div class="result-burst" id="resultBurst" hidden>新纪录！</div>
+          <h2 id="overTitle">冲线啦！</h2>
+          <p class="result-sub" id="resultSub">云朵镇的风都追不上你～</p>
+          <div class="result-score-box">
+            <span>本局得分</span>
+            <strong id="finalScore">0</strong>
+          </div>
+          <div class="result-stats">
+            <div><span>奔跑距离</span><strong id="finalDistance">0 m</strong></div>
+            <div><span>收集金币</span><strong id="finalCoins">0 枚</strong></div>
+            <div><span>历史最佳</span><strong id="finalBest">0</strong></div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="againBtn" type="button"><span class="btn-play" aria-hidden="true">↻</span>再冲一次</button>
+            <button class="btn btn-ghost" id="homeFromOverBtn" type="button">回到首页</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="rotate-notice" role="status">
+    <div class="rotate-phone" aria-hidden="true">▯</div>
+    <h2>把手机横过来</h2>
+    <p>横屏游玩，橘团才能飞得更远～</p>
+  </div>
+
+  <noscript><div class="noscript">这个小游戏需要开启 JavaScript 才能运行。</div></noscript>
+
+  <script src="world.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
